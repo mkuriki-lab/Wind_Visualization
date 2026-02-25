@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アニメーション表示</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; }
+        .controls {
+            margin: 0 auto 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            width: 400px;
+            background: #f9f9f9;
+        }
+        button {
+            padding: 5px 15px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #animImage {
+            max-width: 90%;
+            height: 70vh;
+            border: 1px solid #ddd;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="controls">
+        <h2>高度固定アニメーション</h2>
+        
+        <div>
+            <label>高度: <span id="hDisplay">00</span></label>
+            <input type="range" id="hSlider" min="0" max="32" value="0">
+        </div>
+        <hr>
+        <div>
+            <button id="btnPrev">◀</button>
+            <button id="btnPlay">再生 / 停止</button>
+            <button id="btnNext">▶</button>
+        </div>
+        <div style="margin-top:10px;">
+            <label>再生速度: <span id="speedDisplay">200ms</span></label>
+            <input type="range" id="speedSlider" min="50" max="1000" value="200" step="50" style="direction: rtl;">
+            </div>
+        
+        <h3>現在時刻: <span id="tDisplay" style="color:red; font-weight:bold;">00</span></h3>
+    </div>
+
+    <img id="animImage" src="" alt="Animation">
+
+    <p><a href="index.html">ホームに戻る</a></p>
+    <p><a href="view.html">一枚表示へ移動</a></p>
+    <p><a href="view_grid.html">一覧表示へ移動</a></p>
+
+    <script>
+        // 設定値
+        const MAX_TIME = 55;
+        
+        // 要素取得
+        const hSlider = document.getElementById('hSlider');
+        const hDisplay = document.getElementById('hDisplay');
+        const tDisplay = document.getElementById('tDisplay');
+        const img = document.getElementById('animImage');
+        const btnPlay = document.getElementById('btnPlay');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedDisplay = document.getElementById('speedDisplay');
+
+        // 状態変数
+        let currentH = 0;
+        let currentT = 0;
+        let isPlaying = false;
+        let intervalId = null;
+        let speed = 200;
+
+        // 画像更新関数
+        function updateView() {
+            const NN = String(currentH).padStart(2, '0');
+            const MM = String(currentT).padStart(2, '0');
+            
+            hDisplay.textContent = NN;
+            tDisplay.textContent = MM;
+            img.src = `./wind_map_figures/wind_h${NN}_t${MM}.png`;
+        }
+
+        // 次のコマへ
+        function nextFrame() {
+            currentT++;
+            if (currentT > MAX_TIME) currentT = 0; // ループ
+            updateView();
+        }
+
+        // 前のコマへ
+        function prevFrame() {
+            currentT--;
+            if (currentT < 0) currentT = MAX_TIME;
+            updateView();
+        }
+
+        // 再生・停止切り替え
+        function togglePlay() {
+            if (isPlaying) {
+                clearInterval(intervalId);
+                isPlaying = false;
+                btnPlay.textContent = "再生";
+            } else {
+                intervalId = setInterval(nextFrame, speed);
+                isPlaying = true;
+                btnPlay.textContent = "停止";
+            }
+        }
+
+        // イベントリスナー
+        hSlider.addEventListener('input', (e) => {
+            currentH = parseInt(e.target.value);
+            updateView();
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            speed = parseInt(e.target.value);
+            speedDisplay.textContent = speed + "ms";
+            // 再生中なら速度を即時反映
+            if (isPlaying) {
+                clearInterval(intervalId);
+                intervalId = setInterval(nextFrame, speed);
+            }
+        });
+
+        btnPlay.addEventListener('click', togglePlay);
+        btnNext.addEventListener('click', () => { 
+            if(isPlaying) togglePlay(); // 手動操作時は停止
+            nextFrame(); 
+        });
+        btnPrev.addEventListener('click', () => { 
+            if(isPlaying) togglePlay();
+            prevFrame(); 
+        });
+
+        // 初期表示
+        updateView();
+
+    </script>
+</body>
+</html>

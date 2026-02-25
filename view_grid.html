@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時刻25枚 一覧表示（ラベルなし）</title>
+    <style>
+        body { font-family: sans-serif; padding: 5px; text-align: center; background-color: #f4f4f4; margin: 0; }
+        
+        /* 操作パネルをさらにスリムに */
+        .controls { 
+            max-width: 500px; 
+            margin: 5px auto; 
+            padding: 5px 15px; 
+            border: 1px solid #ccc; 
+            background: #fff;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        input[type="range"] {
+            width: 100px;
+            cursor: pointer;
+        }
+
+        /* グリッドの間隔を2pxにして密度を上げる */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 2px;
+            max-width: 99vw;
+            margin: 0 auto;
+        }
+        
+        .grid-item {
+            background: #fff;
+            line-height: 0; /* 画像下の余計な隙間を消す */
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: auto;
+            border: 1px solid #eee;
+        }
+
+        .nav-links { font-size: 11px; margin-top: 8px; padding-bottom: 10px; }
+        .nav-links a { text-decoration: none; color: #666; margin: 0 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>高度: <strong><span id="hVal">00</span></strong></label>
+            <input type="range" id="hSlider" min="0" max="32" value="0" step="1">
+        </div>
+        
+        <div class="control-group">
+            <label>起点時刻: <strong><span id="tVal">00</span></strong></label>
+            <input type="range" id="tSlider" min="0" max="31" value="0" step="1">
+        </div>
+    </div>
+
+    <div id="gridContainer" class="grid-container"></div>
+
+    <div class="nav-links">
+        <a href="index.html">ホーム</a>
+        <a href="view.html">一枚表示</a>
+        <a href="view_animation.html">アニメーション</a>
+    </div>
+
+    <script>
+        const hSlider = document.getElementById('hSlider');
+        const tSlider = document.getElementById('tSlider');
+        const hVal = document.getElementById('hVal');
+        const tVal = document.getElementById('tVal');
+        const gridContainer = document.getElementById('gridContainer');
+
+        function updateGrid() {
+            const currentH = parseInt(hSlider.value);
+            const startT = parseInt(tSlider.value);
+            
+            hVal.textContent = String(currentH).padStart(2, '0');
+            tVal.textContent = String(startT).padStart(2, '0');
+
+            gridContainer.innerHTML = ""; 
+
+            for (let i = 0; i < 25; i++) {
+                const currentT = startT + i;
+                const item = document.createElement('div');
+                item.className = 'grid-item';
+
+                if (currentT > 55) {
+                    item.style.backgroundColor = "#eee";
+                    gridContainer.appendChild(item);
+                    continue;
+                }
+
+                const NN = String(currentH).padStart(2, '0');
+                const MM = String(currentT).padStart(2, '0');
+                
+                const img = document.createElement('img');
+                img.src = `./wind_map_figures/wind_h${NN}_t${MM}.png`;
+                img.alt = `H${NN} T${MM}`;
+                
+                item.appendChild(img);
+                gridContainer.appendChild(item);
+            }
+        }
+
+        hSlider.addEventListener('input', updateGrid);
+        tSlider.addEventListener('input', updateGrid);
+        updateGrid(); 
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>単一画像表示</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 10px; text-align: center; }
+        
+        /* コントロール部分のスタイル：幅を制限し、中央寄せ */
+        .controls { 
+            width: 300px; 
+            margin: 0 auto 10px auto; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .controls h2 { font-size: 16px; margin: 5px 0; }
+        .controls input { width: 80%; } /* スライダーの幅を調整 */
+        
+        /* 画像表示部分：画面サイズに合わせて大きく表示 */
+        #imageContainer { 
+            width: 100%; 
+            height: calc(100vh - 200px); /* コントロール分を引いた高さ */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #windImage { 
+            max-width: 100%; 
+            max-height: 100%; 
+            object-fit: contain; 
+            border: 1px solid #ddd; 
+        }
+        .nav-links { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h2>高度: <span id="heightValue">00</span></h2>
+        <input type="range" id="heightSlider" min="0" max="32" value="0" step="1">
+        
+        <h2>時間: <span id="timeValue">00</span></h2>
+        <input type="range" id="timeSlider" min="0" max="55" value="0" step="1">
+        
+        <div id="fileNameDisplay" style="margin-top:5px; font-size:12px; color:#555;">---</div>
+    </div>
+
+    <div id="imageContainer">
+        <img id="windImage" src="" alt="風ベクトル図">
+    </div>
+
+    <div class="nav-links">
+        <p><a href="index.html">ホームに戻る</a></p>
+        <a href="view_grid.html">一覧表示へ移動</a></p>
+        <p><a href="view_animation.html">アニメーションへ移動</a></p>
+    </div>
+
+    <script>
+        const heightSlider = document.getElementById('heightSlider');
+        const timeSlider = document.getElementById('timeSlider');
+        const heightValueSpan = document.getElementById('heightValue');
+        const timeValueSpan = document.getElementById('timeValue');
+        const windImage = document.getElementById('windImage');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        
+        function updateImage() {
+            const height = parseInt(heightSlider.value);
+            const time = parseInt(timeSlider.value);
+            const NN = String(height).padStart(2, '0');
+            const MM = String(time).padStart(2, '0');
+            
+            const fileName = `wind_h${NN}_t${MM}.png`;
+            const imagePath = `./wind_map_figures/${fileName}`;
+
+            heightValueSpan.textContent = NN;
+            timeValueSpan.textContent = MM;
+            fileNameDisplay.textContent = fileName;
+            windImage.src = imagePath;
+            windImage.onerror = () => { fileNameDisplay.textContent = "画像が見つかりません: " + fileName; };
+        }
+
+        heightSlider.addEventListener('input', updateImage);
+        timeSlider.addEventListener('input', updateImage);
+        updateImage();
+    </script>
+</body>
+</html>
